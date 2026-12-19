@@ -141,6 +141,13 @@ contract ProofPatchTest is Test {
         assertEq(pool.outstanding(), 500e6);
     }
 
+    function test_ownership_transfer() public {
+        pp.transferOwnership(address(0xBEEF));
+        assertEq(pp.owner(), address(0xBEEF));
+        vm.expectRevert("not owner");
+        pp.setAuditor(address(this));
+    }
+
     function test_audit_gas_is_affordable() public {
         (uint16[] memory idx, int16[] memory val) = PatchFixtures.patchA();
         uint256 id = pp.submitPatch(idx, val, "gas");

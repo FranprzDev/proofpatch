@@ -13,6 +13,7 @@ contract Deploy is Script {
     function run() external {
         uint256 pk = vm.envUint("PRIVATE_KEY");
         address me = vm.addr(pk);
+        address ownerAddr = vm.envOr("OWNER", me);
         vm.startBroadcast(pk);
 
         ProofPatch policy = new ProofPatch(
@@ -22,6 +23,10 @@ contract Deploy is Script {
             me
         );
         policy.commitBaseline(ModelArtifact.probes());
+        if (ownerAddr != me) {
+            policy.setAuditor(ownerAddr);
+            policy.transferOwnership(ownerAddr);
+        }
 
         MockUSDG usdg = new MockUSDG(1_000_000e6);
         LoanPool pool = new LoanPool(policy, usdg);

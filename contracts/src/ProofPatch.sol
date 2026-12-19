@@ -272,6 +272,13 @@ contract ProofPatch {
         auditor = a;
     }
 
+    /// @notice hand the registry over; the auditor is set separately
+    function transferOwnership(address next) external {
+        require(msg.sender == owner, "not owner");
+        require(next != address(0), "zero owner");
+        owner = next;
+    }
+
     function patchCount() external view returns (uint256) {
         return patches.length;
     }
