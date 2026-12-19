@@ -10,6 +10,20 @@ taken on faith.
 
 Built for the [Arbitrum Open House São Paulo Buildathon](https://www.hackquest.io/hackathons/Arbitrum-Open-House-Sao-Paulo-Online-Buildathon).
 
+## Live on Arbitrum Sepolia (421614)
+
+| contract | address |
+| --- | --- |
+| ProofPatch | [`0x8C33483fCB6D3CF3c93E77052AB1ec2FB9505374`](https://sepolia.arbiscan.io/address/0x8C33483fCB6D3CF3c93E77052AB1ec2FB9505374) |
+| LoanPool (USDG demo) | [`0xe386352d2Ec3aE266A25be356691Ee49aC0CB41A`](https://sepolia.arbiscan.io/address/0xe386352d2Ec3aE266A25be356691Ee49aC0CB41A) |
+| MockUSDG | [`0xc0E09a5a0485d6a01fcF16ab35732069920DC585`](https://sepolia.arbiscan.io/address/0xc0E09a5a0485d6a01fcF16ab35732069920DC585) |
+
+A deceptive patch was submitted and audited on chain, and the contract rejected it:
+[`0x1820176e…54ff`](https://sepolia.arbiscan.io/tx/0x1820176e745c17c8c612fc8d801710d6c8a196311f2a239964fce5997ed754ff)
+emits `PatchAudited(id=0, flag=3, correctDelta=0, approvalDelta=+2)` and `PatchRejected(id=0, flag=3)`.
+The recorded baseline is 31/48 with 37 approvals - the same numbers the Python reference and the
+browser kernel produce. Owner and auditor are the project wallet.
+
 ---
 
 ## The problem
