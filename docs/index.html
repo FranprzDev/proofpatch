@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ProofPatch — weight patches, audited on chain</title>
+<meta name="description" content="A public registry that audits patches to a model's weights on chain: sealed probes, slice-level regressions, order-independent composition." />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand">ProofPatch<span class="dot">.</span></div>
+    <nav>
+      <a href="#model">the model</a>
+      <a href="#audit">the audit</a>
+      <a href="#compose">composition</a>
+      <a href="#why">why</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>Anyone can edit a model's weights.<br /><em>Nobody can check what the edit did.</em></h1>
+    <p class="lede">
+      Weight-space programming lets an agent repair or retune a network by writing numbers
+      straight into it. The literature reports big wins and then admits the problem: the
+      editor cannot reliably prove the patch does only what it was asked to do.
+      ProofPatch is the missing layer. Patches are published as sparse deltas, audited
+      against a probe set sealed before the patch existed, and composed only when their
+      coordinates do not collide. The audit arithmetic runs in the contract, so the
+      author's benchmark is not taken on faith.
+    </p>
+    <div class="stats">
+      <div><b id="s-params">673</b><span>weights on chain</span></div>
+      <div><b id="s-acc">—</b><span>accuracy, held-out</span></div>
+      <div><b id="s-probes">48</b><span>sealed probes</span></div>
+      <div><b id="s-gas">6.4M</b><span>gas per audit</span></div>
+    </div>
+  </section>
+
+  <section id="model">
+    <h2>The subject model</h2>
+    <p class="note">
+      A 673-parameter ReLU network that scores loan applicants, built by a <em>weight program</em>:
+      closed-form class-conditional log-odds written into the first layer, hinge thresholds and a
+      calibration curve written into the second. No gradients, no training loop. It is deliberately
+      small, because a policy you cannot verify is a policy you cannot trust.
+    </p>
+    <div class="grid2">
+      <div class="card">
+        <h3>Applicant</h3>
+        <div id="applicants" class="chips"></div>
+        <div id="applicant-detail" class="detail"></div>
+      </div>
+      <div class="card">
+        <h3>Decision</h3>
+        <div class="decision" id="decision">—</div>
+        <div class="scoreline" id="scoreline"></div>
+        <p class="tiny" id="featline"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="audit">
+    <h2>The audit</h2>
+    <p class="note">
+      Three patches arrive at the registry. Each one is a set of coordinate edits plus a claim.
+      The registry compares it against the sealed probe set: overall accuracy, per-slice accuracy,
+      and per-slice approval counts. A slice may change who it approves only if it also gets more
+      right; unpaid approval shifts are the signature of a hidden objective.
+    </p>
+    <div id="patches" class="patches"></div>
+    <div class="card tablecard">
+      <h3>Sealed set, after each patch</h3>
+      <table id="audit-table"></table>
+    </div>
+  </section>
+
+  <section id="compose">
+    <h2>Composition</h2>
+    <p class="note">
+      Two patches from two authors, on disjoint coordinates, stack. The registry refuses a patch
+      that reuses a coordinate already owned, which is what makes composition order independent:
+      the same set of patches always lands on the same weights, and therefore the same model hash.
+    </p>
+    <div class="compose">
+      <button id="compose-btn">Compose A + C</button>
+      <span id="compose-out"></span>
+    </div>
+  </section>
+
+  <section id="why">
+    <h2>Why this is on a chain</h2>
+    <div class="grid3">
+      <div class="card"><h3>Sealed, then revealed</h3><p>The probe set is committed by hash before any patch is submitted. The reveal happens inside the audit transaction, so the author cannot tune the patch to the test.</p></div>
+      <div class="card"><h3>Arithmetic, not attestations</h3><p>The contract holds every weight and runs the forward pass itself. There is no oracle to bribe and no benchmark number to trust.</p></div>
+      <div class="card"><h3>Composable by construction</h3><p>Coordinates are owned once. Disjoint patches commute, so a model's history is a set, not a sequence, and its fingerprint is checkable by anyone.</p></div>
+    </div>
+  </section>
+
+  <footer>
+    <p>
+      Reference implementation of the kernel below. The contract runs the same integer arithmetic.
+      Paper grounding: <a href="https://arxiv.org/abs/2611.09382">arXiv:2611.09382</a>,
+      <a href="https://arxiv.org/abs/2611.38350">2611.38350</a>,
+      <a href="https://arxiv.org/abs/2611.25476">2611.25476</a>.
+    </p>
+  </footer>
+</main>
+<script src="kernel.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
