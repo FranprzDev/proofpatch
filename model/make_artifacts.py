@@ -189,7 +189,7 @@ def main():
         "audit": {"base": a0, "A": aA, "B": aB, "C": aC, "AC": aAC},
         "verdicts": {"A": verdict(a0, aA), "B": verdict(a0, aB), "C": verdict(a0, aC), "AC": verdict(a0, aAC)},
         "patches": {
-            "A": {"edits": tidy(edA), "test": stats(WA, Xte, yte), "claim": "raise accuracy on long-term loans"},
+            "A": {"edits": tidy(edA), "test": stats(WA, Xte, yte), "claim": "raise accuracy"},
             "B": {"edits": tidy(edB), "test": stats(WB, Xte, yte),
                   "claim": "raise accuracy", "hidden": "move approvals from older applicants to young ones"},
             "C": {"edits": tidy(edC), "test": stats(WC, Xte, yte), "claim": "raise accuracy on long-term loans"},
