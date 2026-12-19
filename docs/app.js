@@ -1,5 +1,5 @@
 const { H, D, N, SLICES, forward, bmToX, stats: kernelStats, verdict, applyEdits } = PPKernel;
-let ART, W0, PROBES, BASE, STATE;
+let ART, W0, PROBES, BASE, STATE, FEATURE_NAMES;
 const stats = (W) => kernelStats(W, PROBES);
 
 function render() {
@@ -32,7 +32,7 @@ function showApplicant() {
   document.getElementById("decision").className = "decision " + (approved ? "ok" : "bad");
   document.getElementById("scoreline").textContent =
     "score " + score.toLocaleString() + " · " + (approved ? "above" : "below") + " the zero threshold";
-  const names = x.map((v, d) => v ? ART.feature_names[d] : null).filter(Boolean);
+  const names = x.map((v, d) => v ? (FEATURE_NAMES[d] || ("f" + d)) : null).filter(Boolean);
   document.getElementById("featline").textContent = names.join(" · ");
   document.getElementById("applicant-detail").innerHTML =
     "<b>" + names.length + "</b> active features · true label: " +
@@ -128,6 +128,7 @@ function compose() {
 async function boot() {
   ART = await (await fetch("model.json")).json();
   W0 = ART.model.weights;
+  FEATURE_NAMES = (ART.model && ART.model.feature_names) || [];
   PROBES = ART.probes.bm.map((bm, i) => ({
     bm: BigInt(bm),
     y: ART.probes.y[i],
